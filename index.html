@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECAT Website</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 500px; margin: 60px auto; padding: 0 20px; }
+    input, textarea, button { padding: 10px; font-size: 16px; margin: 6px 0; width: 100%; box-sizing: border-box; }
+    button { background: #0051c3; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    #result { margin-top: 16px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Contact Us</h1>
+  <form id="my-form">
+    <input type="text" name="name" placeholder="Your name" required>
+    <input type="email" name="email" placeholder="Your email" required>
+    <textarea name="message" placeholder="Your message" rows="4"></textarea>
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJy_-0XXud3UH73"></div>
+    <button type="submit">Submit</button>
+  </form>
+  <div id="result"></div>
+
+  <script>
+    document.getElementById('my-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = document.querySelector('[name="cf-turnstile-response"]').value;
+      const result = document.getElementById('result');
+      if (!token) {
+        result.textContent = 'Please complete the verification checkbox.';
+        result.style.color = '#c00';
+        return;
+      }
+      const res = await fetch('https://turnstile-verify.ecat007.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 'cf-turnstile-response': token })
+      });
+      const data = await res.json();
+      if (data.success) {
+        result.textContent = 'Verified! ✅';
+        result.style.color = '#080';
+      } else {
+        result.textContent = 'Verification failed ❌';
+        result.style.color = '#c00';
+      }
+    });
+  </script>
+</body>
+</html>
